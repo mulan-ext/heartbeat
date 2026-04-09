@@ -108,4 +108,3 @@ func ApplyOptions(cfg *StoreConfig, opts ...StoreOption) {
 		opt(cfg)
 	}
 }
-

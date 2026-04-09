@@ -9,7 +9,8 @@ import (
 	"testing"
 
 	"github.com/gin-gonic/gin"
-	"github.com/virzz/mulan/rsp/apperr"
+
+	"github.com/mulan-ext/rsp"
 
 	"github.com/mulan-ext/heartbeat/core"
 	"github.com/mulan-ext/heartbeat/store"
@@ -85,8 +86,8 @@ func TestHandler_Register(t *testing.T) {
 		t.Fatalf("Failed to unmarshal response: %v", err)
 	}
 
-	if apiRsp.Code != apperr.Success.Code {
-		t.Errorf("Code = %d, want %d", apiRsp.Code, apperr.Success.Code)
+	if apiRsp.Code != rsp.Success.Code {
+		t.Errorf("Code = %d, want %d", apiRsp.Code, rsp.Success.Code)
 	}
 
 	var rspData core.RegisterRsp
@@ -127,8 +128,8 @@ func TestHandler_Register_WithCustomID(t *testing.T) {
 	var apiRsp APIResponse
 	_ = json.Unmarshal(w.Body.Bytes(), &apiRsp)
 
-	if apiRsp.Code != apperr.Success.Code {
-		t.Errorf("Code = %d, want %d", apiRsp.Code, apperr.Success.Code)
+	if apiRsp.Code != rsp.Success.Code {
+		t.Errorf("Code = %d, want %d", apiRsp.Code, rsp.Success.Code)
 	}
 
 	var rspData core.RegisterRsp
@@ -168,8 +169,8 @@ func TestHandler_Heartbeat(t *testing.T) {
 		t.Fatalf("Failed to unmarshal response: %v", err)
 	}
 
-	if apiRsp.Code != apperr.Success.Code {
-		t.Errorf("Code = %d, want %d", apiRsp.Code, apperr.Success.Code)
+	if apiRsp.Code != rsp.Success.Code {
+		t.Errorf("Code = %d, want %d", apiRsp.Code, rsp.Success.Code)
 	}
 
 	var rspData core.HeartbeatRsp
@@ -211,8 +212,8 @@ func TestHandler_Heartbeat_NotFound(t *testing.T) {
 	_ = json.Unmarshal(w.Body.Bytes(), &apiRsp)
 
 	// NotFound code
-	if apiRsp.Code != apperr.NotFound.Code {
-		t.Errorf("Code = %d, want %d (NotFound)", apiRsp.Code, apperr.NotFound.Code)
+	if apiRsp.Code != rsp.ErrNotFound.Code {
+		t.Errorf("Code = %d, want %d (NotFound)", apiRsp.Code, rsp.ErrNotFound.Code)
 	}
 }
 
@@ -238,8 +239,8 @@ func TestHandler_Heartbeat_MissingID(t *testing.T) {
 	_ = json.Unmarshal(w.Body.Bytes(), &apiRsp)
 
 	// ParamInvalid code
-	if apiRsp.Code != apperr.ParamInvalid.Code {
-		t.Errorf("Code = %d, want %d (ParamInvalid)", apiRsp.Code, apperr.ParamInvalid.Code)
+	if apiRsp.Code != rsp.ErrParamInvalid.Code {
+		t.Errorf("Code = %d, want %d (ParamInvalid)", apiRsp.Code, rsp.ErrParamInvalid.Code)
 	}
 }
 
@@ -267,8 +268,8 @@ func TestHandler_Unregister(t *testing.T) {
 	var apiRsp APIResponse
 	_ = json.Unmarshal(w.Body.Bytes(), &apiRsp)
 
-	if apiRsp.Code != apperr.Success.Code {
-		t.Errorf("Code = %d, want %d", apiRsp.Code, apperr.Success.Code)
+	if apiRsp.Code != rsp.Success.Code {
+		t.Errorf("Code = %d, want %d", apiRsp.Code, rsp.Success.Code)
 	}
 
 	// 验证已删除
@@ -299,8 +300,8 @@ func TestHandler_Unregister_NotFound(t *testing.T) {
 	var apiRsp APIResponse
 	_ = json.Unmarshal(w.Body.Bytes(), &apiRsp)
 
-	if apiRsp.Code != apperr.NotFound.Code {
-		t.Errorf("Code = %d, want %d (NotFound)", apiRsp.Code, apperr.NotFound.Code)
+	if apiRsp.Code != rsp.ErrNotFound.Code {
+		t.Errorf("Code = %d, want %d (NotFound)", apiRsp.Code, rsp.ErrNotFound.Code)
 	}
 }
 
@@ -330,8 +331,8 @@ func TestHandler_ListClients(t *testing.T) {
 		t.Fatalf("Failed to unmarshal response: %v", err)
 	}
 
-	if apiRsp.Code != apperr.Success.Code {
-		t.Errorf("Code = %d, want %d", apiRsp.Code, apperr.Success.Code)
+	if apiRsp.Code != rsp.Success.Code {
+		t.Errorf("Code = %d, want %d", apiRsp.Code, rsp.Success.Code)
 	}
 
 	var rspData core.ClientListRsp
@@ -369,8 +370,8 @@ func TestHandler_ListClients_OnlineOnly(t *testing.T) {
 	var apiRsp APIResponse
 	_ = json.Unmarshal(w.Body.Bytes(), &apiRsp)
 
-	if apiRsp.Code != apperr.Success.Code {
-		t.Errorf("Code = %d, want %d", apiRsp.Code, apperr.Success.Code)
+	if apiRsp.Code != rsp.Success.Code {
+		t.Errorf("Code = %d, want %d", apiRsp.Code, rsp.Success.Code)
 	}
 
 	var rspData core.ClientListRsp
@@ -399,8 +400,8 @@ func TestHandler_ServerInfo(t *testing.T) {
 		t.Fatalf("Failed to unmarshal response: %v", err)
 	}
 
-	if apiRsp.Code != apperr.Success.Code {
-		t.Errorf("Code = %d, want %d", apiRsp.Code, apperr.Success.Code)
+	if apiRsp.Code != rsp.Success.Code {
+		t.Errorf("Code = %d, want %d", apiRsp.Code, rsp.Success.Code)
 	}
 
 	var rspData ServerInfoRsp
@@ -431,8 +432,8 @@ func TestHandler_Health(t *testing.T) {
 		t.Fatalf("Failed to unmarshal response: %v", err)
 	}
 
-	if apiRsp.Code != apperr.Success.Code {
-		t.Errorf("Code = %d, want %d", apiRsp.Code, apperr.Success.Code)
+	if apiRsp.Code != rsp.Success.Code {
+		t.Errorf("Code = %d, want %d", apiRsp.Code, rsp.Success.Code)
 	}
 
 	var rspData HealthRsp
@@ -508,8 +509,8 @@ func TestHandler_InvalidJSON(t *testing.T) {
 	_ = json.Unmarshal(w.Body.Bytes(), &apiRsp)
 
 	// ParamInvalid code
-	if apiRsp.Code != apperr.ParamInvalid.Code {
-		t.Errorf("Code = %d, want %d (ParamInvalid)", apiRsp.Code, apperr.ParamInvalid.Code)
+	if apiRsp.Code != rsp.ErrParamInvalid.Code {
+		t.Errorf("Code = %d, want %d (ParamInvalid)", apiRsp.Code, rsp.ErrParamInvalid.Code)
 	}
 }
 

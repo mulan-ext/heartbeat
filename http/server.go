@@ -6,10 +6,10 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
-	"github.com/virzz/mulan/req"
-	"github.com/virzz/mulan/rsp"
-	"github.com/virzz/mulan/rsp/apperr"
 	"go.uber.org/zap"
+
+	"github.com/mulan-ext/req"
+	"github.com/mulan-ext/rsp"
 
 	"github.com/mulan-ext/heartbeat/core"
 )
@@ -88,7 +88,7 @@ func (h *Handler) Register() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var r core.RegisterReq
 		if err := req.Bind(c, &r); err != nil {
-			c.AbortWithStatusJSON(400, rsp.E(apperr.ParamInvalid.WithError(err)))
+			c.AbortWithStatusJSON(400, rsp.E(rsp.ErrParamInvalid.WithError(err)))
 			return
 		}
 		// 自动生成 ID
@@ -131,16 +131,16 @@ func (h *Handler) Heartbeat() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var r core.HeartbeatReq
 		if err := req.Bind(c, &r); err != nil {
-			c.AbortWithStatusJSON(400, rsp.E(apperr.ParamInvalid.WithError(err)))
+			c.AbortWithStatusJSON(400, rsp.E(rsp.ErrParamInvalid.WithError(err)))
 			return
 		}
 		if r.ID == "" {
-			c.AbortWithStatusJSON(400, rsp.E(apperr.ParamInvalid.WithMsg("client id is required")))
+			c.AbortWithStatusJSON(400, rsp.E(rsp.ErrParamInvalid.WithMsg("client id is required")))
 			return
 		}
 		if err := h.store.Heartbeat(c.Request.Context(), r.ID, r.Metadata); err != nil {
 			if errors.Is(err, core.ErrClientNotFound) {
-				c.AbortWithStatusJSON(404, rsp.E(apperr.NotFound.WithMsg("client not found, please register first")))
+				c.AbortWithStatusJSON(404, rsp.E(rsp.ErrNotFound.WithMsg("client not found, please register first")))
 				return
 			}
 			h.log.Error("Failed to update heartbeat",
@@ -166,16 +166,16 @@ func (h *Handler) Unregister() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var r core.UnregisterReq
 		if err := req.Bind(c, &r); err != nil {
-			c.AbortWithStatusJSON(400, rsp.E(apperr.ParamInvalid.WithError(err)))
+			c.AbortWithStatusJSON(400, rsp.E(rsp.ErrParamInvalid.WithError(err)))
 			return
 		}
 		if r.ID == "" {
-			c.AbortWithStatusJSON(400, rsp.E(apperr.ParamInvalid.WithMsg("client id is required")))
+			c.AbortWithStatusJSON(400, rsp.E(rsp.ErrParamInvalid.WithMsg("client id is required")))
 			return
 		}
 		if err := h.store.Unregister(c.Request.Context(), r.ID); err != nil {
 			if errors.Is(err, core.ErrClientNotFound) {
-				c.AbortWithStatusJSON(404, rsp.E(apperr.NotFound.WithMsg("client not found")))
+				c.AbortWithStatusJSON(404, rsp.E(rsp.ErrNotFound.WithMsg("client not found")))
 				return
 			}
 			h.log.Error("Failed to unregister client",
@@ -200,7 +200,7 @@ func (h *Handler) ListClients() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var r ListClientsReq
 		if err := req.Bind(c, &r); err != nil {
-			c.AbortWithStatusJSON(400, rsp.E(apperr.ParamInvalid.WithError(err)))
+			c.AbortWithStatusJSON(400, rsp.E(rsp.ErrParamInvalid.WithError(err)))
 			return
 		}
 		var clients []*core.ClientInfo
