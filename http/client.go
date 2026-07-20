@@ -114,10 +114,12 @@ func (c *Client) Register(ctx context.Context) error {
 		SetResult(&rsp).
 		Post("/heartbeat/register")
 	if err != nil {
-		c.log.Error("Failed to register", zap.Error(err))
+		c.log.Error("Failed to register",
+			zap.Error(err),
+		)
 		return err
 	}
-	if resp.IsError() {
+	if resp.IsStatusFailure() {
 		c.log.Error("Failed to register",
 			zap.Int("status", resp.StatusCode()),
 			zap.String("body", resp.String()),
@@ -149,11 +151,16 @@ func (c *Client) Heartbeat(ctx context.Context, metadata map[string]string) (*co
 		SetResult(&rsp).
 		Post("/heartbeat/heartbeat")
 	if err != nil {
-		c.log.Error("Failed to heartbeat", zap.Error(err))
+		c.log.Error("Failed to heartbeat",
+			zap.Error(err),
+		)
 		return nil, err
 	}
-	if resp.IsError() {
-		c.log.Error("Failed to heartbeat", zap.Int("status", resp.StatusCode()), zap.String("body", resp.String()))
+	if resp.IsStatusFailure() {
+		c.log.Error("Failed to heartbeat",
+			zap.Int("status", resp.StatusCode()),
+			zap.String("body", resp.String()),
+		)
 		return nil, &ClientError{StatusCode: resp.StatusCode(), Message: resp.String()}
 	}
 	if c.onHeartbeat != nil {
@@ -170,11 +177,15 @@ func (c *Client) Unregister(ctx context.Context) error {
 		SetBody(req).
 		Post("/heartbeat/unregister")
 	if err != nil {
-		c.log.Error("Failed to unregister", zap.Error(err))
+		c.log.Error("Failed to unregister",
+			zap.Error(err),
+		)
 		return err
 	}
-	if resp.IsError() {
-		c.log.Error("Failed to unregister", zap.Int("status", resp.StatusCode()), zap.String("body", resp.String()))
+	if resp.IsStatusFailure() {
+		c.log.Error("Failed to unregister",
+			zap.Int("status", resp.StatusCode()), zap.String("body", resp.String()),
+		)
 		return &ClientError{StatusCode: resp.StatusCode(), Message: resp.String()}
 	}
 	c.log.Info("Unregistered from server", zap.String("client_id", c.clientID))
@@ -245,7 +256,9 @@ func (c *Client) Stop(ctx context.Context) error {
 	c.wg.Wait()
 	// 注销
 	if err := c.Unregister(ctx); err != nil {
-		c.log.Warn("Failed to unregister", zap.Error(err))
+		c.log.Warn("Failed to unregister",
+			zap.Error(err),
+		)
 	}
 	c.log.Info("Heartbeat client stopped", zap.String("client_id", c.clientID))
 	return nil
